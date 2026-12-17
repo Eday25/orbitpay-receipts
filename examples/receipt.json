@@ -1,0 +1,47 @@
+{
+  "protocol": "orbitpay-receipt/1",
+  "verified": true,
+  "requestHash": "7741333800943b7f061ed0a36e593f1bdd10c35046469e690fb7849472447b31",
+  "txHash": "3f56b337f692e04815e2dd355cc9e5c6d8c18611a4651fffb86adf43e744dcd7",
+  "network": "testnet",
+  "resource": "orbitpay://demo/agent-research-report",
+  "destination": "GC5DYNJRPK46OQJRTIZQGFDNBVKMTK64IYUAXM6PFIGGLJQ4EOEKJ3OI",
+  "payer": "GBQ62S5XWJOSK6CKYUM73W7I2PUEXTYKBYMQHD5GF35OMJCESPIB6BNC",
+  "amountRequestedXlm": "0.2500000",
+  "amountPaidXlm": "0.2500000",
+  "ledger": 6289404,
+  "settledAt": "2026-12-17T01:24:34Z",
+  "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3f56b337f692e04815e2dd355cc9e5c6d8c18611a4651fffb86adf43e744dcd7",
+  "checks": [
+    {
+      "name": "transaction successful",
+      "pass": true,
+      "detail": "successful=true"
+    },
+    {
+      "name": "memo hash commits to this request",
+      "pass": true,
+      "detail": "memo=7741333800943b7f061ed0a36e593f1bdd10c35046469e690fb7849472447b31 expected=7741333800943b7f061ed0a36e593f1bdd10c35046469e690fb7849472447b31"
+    },
+    {
+      "name": "payment to destination in native XLM",
+      "pass": true,
+      "detail": "1 payment(s) to GC5DYNJRPK46OQJRTIZQGFDNBVKMTK64IYUAXM6PFIGGLJQ4EOEKJ3OI"
+    },
+    {
+      "name": "amount covers the request",
+      "pass": true,
+      "detail": "paid 0.2500000 XLM >= requested 0.2500000 XLM"
+    },
+    {
+      "name": "payer matches the request",
+      "pass": true,
+      "detail": "from=GBQ62S5XWJOSK6CKYUM73W7I2PUEXTYKBYMQHD5GF35OMJCESPIB6BNC"
+    },
+    {
+      "name": "settled inside the validity window",
+      "pass": true,
+      "detail": "settled 2026-12-17T01:24:34Z, window 2026-12-17T01:24:29.587Z .. 2026-12-17T02:24:29.587Z"
+    }
+  ]
+}

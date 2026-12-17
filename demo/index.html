@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitPay Receipts — Stellar verifier</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 820px; padding: 0 1rem;
+         background: #0b1020; color: #e8ecf8; }
+  h1 { font-size: 1.5rem; } .sub { color: #9aa7c7; }
+  textarea, input { width: 100%; box-sizing: border-box; background: #141b33; color: #e8ecf8;
+    border: 1px solid #2a3560; border-radius: 8px; padding: .6rem; font-family: ui-monospace, monospace; }
+  textarea { height: 220px; } label { display: block; margin: 1rem 0 .3rem; font-weight: 600; }
+  button { margin-top: 1rem; background: #5b7cff; color: #fff; border: 0; border-radius: 8px;
+    padding: .7rem 1.4rem; font-size: 1rem; cursor: pointer; }
+  .check { padding: .45rem .7rem; border-radius: 8px; margin: .35rem 0; background: #141b33; }
+  .pass { border-left: 4px solid #2ecc71; } .fail { border-left: 4px solid #e74c3c; }
+  .verdict { font-size: 1.2rem; font-weight: 700; margin-top: 1rem; }
+  a { color: #8fb0ff; } code { word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>OrbitPay Receipts — verifier</h1>
+<p class="sub">An x402-style agent payment on Stellar is settled with a payment whose
+memo hash commits to the exact payment request. Paste a request + transaction hash and
+this page re-checks settlement against public Horizon — no server, no trust in the seller.</p>
+
+<label for="request">Payment request (JSON)</label>
+<textarea id="request" spellcheck="false"></textarea>
+<label for="tx">Transaction hash</label>
+<input id="tx" spellcheck="false" placeholder="64 hex characters">
+<button id="verify">Verify on Stellar testnet</button>
+<div id="out"></div>
+
+<script src="example-data.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+if (window.ORBITPAY_EXAMPLE) {
+  $('request').value = JSON.stringify(window.ORBITPAY_EXAMPLE.request, null, 2);
+  $('tx').value = window.ORBITPAY_EXAMPLE.txHash;
+}
+function canonicalize(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canonicalize).join(',') + ']';
+  return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonicalize(v[k])).join(',') + '}';
+}
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function memoToHex(type, memo) {
+  if (type !== 'hash' || !memo) return null;
+  if (/^[0-9a-fA-F]{64}$/.test(memo)) return memo.toLowerCase();
+  const raw = atob(memo);
+  return raw.length === 32 ? [...raw].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('') : null;
+}
+const stroops = (s) => { const [w, f = ''] = String(s).split('.');
+  return BigInt(w) * 10000000n + BigInt(f.padEnd(7, '0') || '0'); };
+
+$('verify').onclick = async () => {
+  const out = $('out'); out.innerHTML = '<p>Checking Horizon testnet…</p>';
+  try {
+    const req = JSON.parse($('request').value);
+    const txHash = $('tx').value.trim().toLowerCase();
+    const hash = await sha256Hex(canonicalize(req));
+    const base = 'https://horizon-testnet.stellar.org/transactions/' + txHash;
+    const tx = await (await fetch(base)).json();
+    const ops = (await (await fetch(base + '/operations?limit=100')).json())._embedded.records;
+    const payments = ops.filter(o => o.type === 'payment');
+    const match = payments.find(o => o.to === req.destination && o.asset_type === 'native'
+      && stroops(o.amount) >= stroops(req.amountXlm) && (!req.payer || o.from === req.payer));
+    const created = new Date(tx.created_at);
+    const checks = [
+      ['Transaction successful', tx.successful === true, 'successful=' + tx.successful],
+      ['Memo hash commits to this request', memoToHex(tx.memo_type, tx.memo) === hash,
+        'request hash ' + hash],
+      ['Native XLM payment to destination covering the amount', !!match,
+        match ? `paid ${match.amount} XLM from ${match.from}` : 'no matching payment operation'],
+      ['Settled inside the validity window',
+        created >= new Date(req.issuedAt) - 300000 && created <= new Date(req.expiresAt),
+        `settled ${tx.created_at}, window ${req.issuedAt} .. ${req.expiresAt}`],
+    ];
+    const ok = checks.every(c => c[1]);
+    out.innerHTML = `<p class="verdict">${ok ? '✅ VERIFIED' : '❌ NOT VERIFIED'}</p>` +
+      checks.map(c => `<div class="check ${c[1] ? 'pass' : 'fail'}">${c[1] ? 'PASS' : 'FAIL'} — ${c[0]}<br><code>${c[2]}</code></div>`).join('') +
+      `<p>Ledger ${tx.ledger} · <a href="https://stellar.expert/explorer/testnet/tx/${txHash}" target="_blank" rel="noopener">view on stellar.expert</a></p>`;
+  } catch (e) {
+    out.innerHTML = `<p class="verdict">❌ ${e.message}</p>`;
+  }
+};
+</script>
+</body>
+</html>

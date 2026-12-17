@@ -1,0 +1,30 @@
+{
+  "name": "orbitpay-receipts",
+  "version": "1.0.0",
+  "description": "x402-style agent payment requests on Stellar with on-chain memo-hash receipts and an independent verifier (CLI + static UI).",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node src/cli.js demo",
+    "verify:example": "node src/cli.js verify-example",
+    "demo:ui": "node scripts/serve.js"
+  },
+  "keywords": [
+    "stellar",
+    "x402",
+    "agent-payments",
+    "receipts",
+    "testnet"
+  ],
+  "author": "Edi Sulistiyanto (Eday25)",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "13.3.0"
+  },
+  "bin": {
+    "orbitpay": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
