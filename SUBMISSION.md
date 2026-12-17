@@ -35,8 +35,8 @@ and stroop-exact amount handling with BigInt. Built with the official
 **Run it:** `npm install && npm run demo` (funds testnet accounts via
 Friendbot, pays a request on testnet, verifies the receipt).
 
-**Repo:** <GITHUB_REPO_URL>
-**Demo UI:** <DEMO_URL or "run npm run demo:ui">
+**Repo:** https://github.com/Eday25/orbitpay-receipts
+**Demo UI:** https://eday25.github.io/orbitpay-receipts/demo/
 **Tracks/tags:** agent payments, x402, receipts, developer tools
 
 **Roadmap:** issued assets (USDC), x402 facilitator endpoint, Soroban escrow

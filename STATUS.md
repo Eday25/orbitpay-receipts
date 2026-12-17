@@ -31,7 +31,7 @@ Deadline: 29 Dec 2026 20:00 UTC. Testnet only; no mainnet funds used.
 
 ## Not done yet (parent / user steps)
 
-1. Push to a public GitHub repo under Eday25 (local git repo + commit prepared; adjust author email if desired before push).
+1. DONE 17 Dec 2026: public repo https://github.com/Eday25/orbitpay-receipts (commit 9329892 pushed, .env/secret verified absent from tracked files); GitHub Pages demo live https://eday25.github.io/orbitpay-receipts/demo/ (HTTP 200).
 2. Submit on DoraHacks before 29 Dec 2026 20:00 UTC — draft text in `SUBMISSION.md`.
-3. Optional: host `demo/` on GitHub Pages and add the link to the submission; record a short demo video/GIF.
+3. Optional: record a short demo video/GIF.
 4. KYC/tax only if selected as a winner (per hackathon terms given).
